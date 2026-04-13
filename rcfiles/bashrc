@@ -131,21 +131,6 @@ fi
 #fi
 
 
-#tmp=$(env| grep "SSH_CLIENT=")
-#
-#if [ "${tmp}" == "" ]; then
-#    #autostart a tmux session
-#    if [ "${TMUX}" == "" ]; then
-#       tmux -q
-#    fi
-#    #source tmux config file
-#    if [ "${TMUX}" != "" ]; then
-#       if [ -e ~/dotfiles/tmux.conf ]; then
-#           tmux -q source-file ~/dotfiles/tmux.conf
-#       fi
-#    fi
-#fi
-
 export GVIM_TAGS="CSCOPE_CTAGS"
 
 #[[ -s "$HOME/.pythonbrew/etc/bashrc" ]] && source "$HOME/.pythonbrew/etc/bashrc"
@@ -169,11 +154,11 @@ if [ -f ~/dotfiles/rcfiles/rbenvrc ]; then
 fi
 
 if [ -f ~/dotfiles/scripts/update_brew_packages.sh ]; then
-   ~/dotfiles/scripts/update_brew_packages.sh 
+   ~/dotfiles/scripts/update_brew_packages.sh
 fi
 
 if [ -f ~/.iterm2_shell_integration.bash ]; then
-   source ~/.iterm2_shell_integration.bash 
+   source ~/.iterm2_shell_integration.bash
 fi
 
 #export JAVA_HOME=/Library/Java/JavaVirtualMachines/adoptopenjdk-8.jdk/Contents/Home/

@@ -27,9 +27,6 @@ echo "    .vim"
 echo "    .vimrc"
 echo "    .inputrc"
 if [ "$(uname)" == "$macstr" ]; then
-    if [ "$(uname -m)" != "x86_64" ]; then
-        echo " - install rosetta (to allow running intel compiled apps)"
-    fi
     echo " - install brew if not already installed"
     echo " - install up-to-date bash if current version is 3.* (brew version)"
     echo " - install gvim if not already installed (brew version)"
@@ -49,6 +46,7 @@ if [ "$(uname)" == "$macstr" ]; then
     echo "         => Ruby management, https://github.com/rbenv/rbenv"
     echo " - install npm"
 
+    echo " - install/update screen if version is too old"
     echo " - install ctags if not already installed (brew version)"
     echo " - launch locate service"
 else
@@ -63,10 +61,6 @@ read -n1 -r -p "Press a key to continue..." key
 mkdir -p ~/.historylogs
 
 if [ "$(uname)" == "${macstr}" ]; then
-    if [ "$(uname -m)" != "x86_64" ] && [ ! -f ~/.rosetta_installed ]; then
-        softwareupdate --install-rosetta
-        touch ~/.rosetta_installed
-    fi
     if [ $(which brew) ]; then
         ret="${ret}\nbrew already installed, ignore"
     else
@@ -122,18 +116,19 @@ if [ "$(uname)" == "${macstr}" ]; then
         ret="${ret}\nRectangle already exist, ignore"
     fi
 
-    if [ $(which tmux) ]; then
-        ret="${ret}\ngit already installed, ignore"
+    if [ $(which screen) ]; then
+        screen_ver=$(screen --version 2>&1 | grep -oE '[0-9]+\.[0-9]+' | head -1)
+        if [ "$(printf '%s\n' "4.06" "$screen_ver" | sort -V | head -1)" = "4.06" ]; then
+            ret="${ret}\nscreen at version ${screen_ver}, ignore"
+        else
+            echo "install screen (current version ${screen_ver} is too old)"
+            brew install screen
+        fi
     else
-        echo "install tmux"
-        brew install tmux
+        echo "install screen"
+        brew install screen
     fi
-#     if [ ! -e /usr/local/bin/reattach-to-user-namespace ]; then
-#        ret="${ret}\reattach-to-user-namespace already installed, ignore"
-#    else
-#        echo "install reattach-to-user-namespace"
-#        brew install reattach-to-user-namespace
-#    fi
+
     if [ $(which gvim) ]; then
         ret="${ret}\nmacvim(gvim) already installed, ignore"
     else
@@ -146,7 +141,7 @@ if [ "$(uname)" == "${macstr}" ]; then
 #        echo "install karabiner"
 #        brew install Caskroom/cask/karabiner
 #    fi
-    
+
     if [ $(which aws) ]; then
         ret="${ret}\naws already installed, ignore"
     else
@@ -167,7 +162,12 @@ if [ "$(uname)" == "${macstr}" ]; then
         echo "install aws-azure-login"
         npm install -g aws-azure-login
     fi
-
+    if [ $(which gtimeout) ]; then
+        ret="${ret}\ngtimeout already installed, ignore"
+    else
+        echo "install coreutils"
+        brew install coreutils
+    fi
 fi
 if [ "$(uname)" == "${linuxstr}" ]; then
 
@@ -192,20 +192,12 @@ if [ "$(uname)" == "${linuxstr}" ]; then
     #        sudo ln -s /usr/bin/ctags /usr/local/bin/ctags
     #    fi
     #fi
-    if [ $(which tmux) ]; then
-        ret="${ret}\ngit already installed, ignore"
-    else
-        echo "install tmux"
-        sudo apt-get install -y tmux
-    fi
     if [ $(which gvim) ]; then
         ret="${ret}\ngvim already installed, ignore"
     else
         echo "install vim"
         sudo apt-get install -y vim-gnome
     fi
-
-    sed -i.bak s/"set -g default-command"/"#set -g default-command"/g tmux.conf
 
     echo 'Installing build essentials and other packages.'
     sudo apt-get install -y make build-essential libssl-dev zlib1g-dev libbz2-dev \
@@ -300,7 +292,7 @@ if [ ! -d pyenv/versions ] || [ "$(ls pyenv/versions/ | wc -l |tr -d '[:space:]'
     fi
 else
     ret="${ret}\na python already present in ~/.pyenv/versions/, ignore"
-    
+
 fi
 
 if [ ! -d rbenv ]; then

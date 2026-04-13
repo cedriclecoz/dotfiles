@@ -17,6 +17,7 @@ Plug 'chrisbra/Colorizer'
 Plug 'powerman/vim-plugin-AnsiEsc'
 Plug 'vim-scripts/multisearch.vim'
 Plug 'rodjek/vim-puppet'
+Plug 'github/copilot.vim'
 
 call plug#end()
 

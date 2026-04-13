@@ -6,6 +6,44 @@ if ! echo $PATH | grep -q pyenv; then
 fi
 if ! echo $PATH | grep -q pyenv-virtualenv; then
     if test -d $PYENV_ROOT/plugins/pyenv-virtualenv; then
-        eval "$(pyenv virtualenv-init -)"
+        export PATH="$PYENV_ROOT/plugins/pyenv-virtualenv/shims:$PATH"
+        export PYENV_VIRTUALENV_INIT=1
+        export PYENV_VIRTUALENV_DISABLE_PROMPT=1
+        # chpwd hooks are zsh-only
+        if [ -n "$ZSH_VERSION" ]; then
+            # Auto-activate/deactivate virtualenvs on cd (not every prompt).
+            # Pure-shell: reads .python-version, checks if it's a virtualenv dir.
+            _pyenv_virtualenv_chpwd() {
+                local ver="" dir="$PWD"
+                # Walk up to find .python-version
+                while [ "$dir" != "" ]; do
+                    if [ -f "$dir/.python-version" ]; then
+                        ver=$(head -1 "$dir/.python-version")
+                        break
+                    fi
+                    dir="${dir%/*}"
+                done
+                # Fall back to global version
+                if [ -z "$ver" ] && [ -f "$PYENV_ROOT/version" ]; then
+                    ver=$(head -1 "$PYENV_ROOT/version")
+                fi
+                local venv_path="$PYENV_ROOT/versions/$ver"
+                if [ -n "$ver" ] && [ -f "$venv_path/bin/activate" ] && [ -L "$venv_path" ]; then
+                    # It's a virtualenv — activate if not already active
+                    if [ "$VIRTUAL_ENV" != "$venv_path" ]; then
+                        export VIRTUAL_ENV="$venv_path"
+                        export PATH="$venv_path/bin:${PATH}"
+                    fi
+                elif [ -n "${VIRTUAL_ENV-}" ]; then
+                    # Left virtualenv dir — deactivate
+                    export PATH="${PATH/$VIRTUAL_ENV\/bin:/}"
+                    unset VIRTUAL_ENV
+                fi
+            }
+            typeset -g -a chpwd_functions
+            chpwd_functions=(_pyenv_virtualenv_chpwd $chpwd_functions)
+            # Run once at shell start to activate if already in a virtualenv dir
+            _pyenv_virtualenv_chpwd
+        fi
     fi
 fi

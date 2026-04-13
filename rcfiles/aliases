@@ -36,22 +36,9 @@ function mktags {
     ~/.bash_scripts/mktags.sh $@&
 }
 
-tmux_bin=
-if [[ "$(uname)" == "$macstr" ]]; then
-    tmux_bin="/usr/local/bin/tmux"
-else
-    tmux_bin="/usr/bin/tmux"
-    echo "not Mac.. Linux."
-fi
-
-function tmux {
-
-    if [ "$#" == "0" ]; then
-        idx=`${tmux_bin} ls 2> /dev/null | grep windows | wc -l | tr -d '[[:space:]]'`
-        session_name="tmux_${idx}" 
-        ${tmux_bin} new -s ${session_name}
-    else
-        ${tmux_bin} $@
+function timeout {
+    if [ "$#" != "0" ]; then
+        gtimeout  $@
     fi
 }
 
@@ -88,17 +75,17 @@ a mx='mk xconfig'
 
 function gre {
 	if [ $# -ge 2 ]; then
-	     	grep  -r -n --color=always --exclude-dir=".svn" --exclude-dir=".vimtags" $@; 
-	else 
+	     	grep  -r -n --color=always --exclude-dir=".svn" --exclude-dir=".vimtags" $@;
+	else
 	     	grep  -r -n --color=always --exclude-dir=".svn" --exclude-dir=".vimtags"  $1 .;
-	fi; 
+	fi;
 }
 function gri {
-	if [ $# -ge 2 ]; then 
-		grep  -ri -n --color=always --exclude-dir=".svn" --exclude-dir=".vimtags" $@; 
+	if [ $# -ge 2 ]; then
+		grep  -ri -n --color=always --exclude-dir=".svn" --exclude-dir=".vimtags" $@;
 	else
-		grep  -ri -n --color=always --exclude-dir=".svn" --exclude-dir=".vimtags"  $1 .; 
-	fi; 
+		grep  -ri -n --color=always --exclude-dir=".svn" --exclude-dir=".vimtags"  $1 .;
+	fi;
 }
 
 function vig {
@@ -263,13 +250,13 @@ aws-ssh(){
       if [ "$2" != "" ]; then
          cat ~/.aws/credentials | grep "\[$2\]"
          if [ $? -ne 0 ]; then
-             echo "profile $2 not in ~/.aws/credentials.... abort.." 
+             echo "profile $2 not in ~/.aws/credentials.... abort.."
              return -1
-         fi  
+         fi
          profile="$2"
       fi
       if [[ $instance_name == i-* ]]; then
-         instance_id=$instance_name 
+         instance_id=$instance_name
       else
          instance_id=$(aws --profile ${profile} --region us-east-1 ec2 describe-instances --filter "Name=tag:Name,Values=${instance_name}" --query "Reservations[].Instances[?State.Name == 'running'].InstanceId[]" --output text)
       fi
@@ -293,12 +280,12 @@ aws-ssm-ports(){
       if [ "$4" != "" ]; then
          cat ~/.aws/credentials | grep "\[$4\]"
          if [ $? -ne 0 ]; then
-             echo "profile $4 not in ~/.aws/credentials.... abort.." 
+             echo "profile $4 not in ~/.aws/credentials.... abort.."
              return -1
-         fi  
+         fi
          profile="$4"
       fi
-      
+
       instance_id=$(aws --profile ${profile} ec2 describe-instances --filter "Name=tag:Name,Values=${instance_name}" --query "Reservations[].Instances[?State.Name == 'running'].InstanceId[]" --output text)
       echo ${instance_id}
       if [ $? -eq 0 ] && [ "${instance_id}" != "" ]; then
@@ -307,7 +294,6 @@ aws-ssm-ports(){
          echo "[ERROR] $1 does not exist or is not running"
       fi
 }
-
 
 # project_aliases
 if [ -e ~/.project_aliases ]; then

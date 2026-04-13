@@ -10,7 +10,7 @@ function cedric_git_prompt(){
   tmp=$(git rev-parse --git-dir 2> /dev/null)
   if [ $? -ne 0 ]; then
     #not a git folder
-    return 
+    return
   fi
   GITSTATUS=$(git status --porcelain 2> /dev/null)
   GITBRANCH=$(git_current_branch)
@@ -33,8 +33,8 @@ function cedric_root_prompt(){
 #function pyenv_virtualenv() {
 #    currentversions=$(pyenv version | cut -d' ' -f1 | sed 's/\n/ /g')
 #    echo
-#    
-#    
+#
+#
 #    PYTHON_STR=""
 #    while IFS= read -r python_version; do
 #        tmp=$(echo $allpyenvversions | grep "/envs/$python_version")
@@ -44,10 +44,10 @@ function cedric_root_prompt(){
 #           else
 #               PYTHON_STR="${PYTHON_STR},${python_version}"
 #           fi
-#    
+#
 #        fi
 #    done <<< "$currentversions"
-#    
+#
 #    if [[ "${PYTHON_STR}" != "" ]]; then
 #        PYTHON_STR="${PYTHON_STR})"
 #    fi
@@ -61,11 +61,19 @@ ZSH_THEME_GIT_PROMPT_SUFFIX=""
 ZSH_THEME_GIT_PROMPT_CLEAN=""
 ZSH_THEME_GIT_PROMPT_DIRTY=""
 
+function cedric_pyenv_prompt(){
+  if [ -n "${VIRTUAL_ENV-}" ]; then
+    echo "(${VIRTUAL_ENV##*/}) "
+  elif [ -n "${PYENV_VERSION-}" ]; then
+    echo "(${PYENV_VERSION}) "
+  fi
+}
+
 # Our elements:
-CEDRIC_TIME="${CEDRIC_TIME_COLOR}%D{%m.%d %H:%M:%S} %{$reset_color%}"
+CEDRIC_TIME="${CEDRIC_TIME_COLOR}%D{%H:%M:%S} %{$reset_color%}"
 CEDRIC_DIR="${CEDRIC_DIR_COLOR}%~"
 CEDRIC_PROMPT="${CEDRIC_BRACKET_COLOR}> "
 
 # Put it all together!
-PROMPT=$'${CEDRIC_TIME}%m \$(cedric_git_prompt)${CEDRIC_DIR}\$(cedric_root_prompt)${CEDRIC_PROMPT}%{$reset_color%}'
+PROMPT=$'\$(cedric_pyenv_prompt)${CEDRIC_TIME}\$(cedric_git_prompt)${CEDRIC_DIR}\$(cedric_root_prompt)${CEDRIC_PROMPT}%{$reset_color%}'
 

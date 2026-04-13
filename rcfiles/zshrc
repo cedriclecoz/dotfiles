@@ -147,7 +147,6 @@ fi
 
 export PATH="/usr/local/bin:$PATH"
 export PATH="$HOME/bin:$PATH"
-export PATH=$(brew --prefix openvpn)/sbin:$PATH
 
 
 if [ -f ~/dotfiles/rcfiles/pyenvrc ]; then
@@ -162,7 +161,7 @@ if [ -f ~/dotfiles/scripts/update_brew_packages.sh ]; then
 fi
 
 if [ -f ~/.iterm2_shell_integration.zsh ]; then
-   source ~/.iterm2_shell_integration.zsh 
+   source ~/.iterm2_shell_integration.zsh
 fi
 
 #export JAVA_HOME=/Library/Java/JavaVirtualMachines/adoptopenjdk-8.jdk/Contents/Home/
