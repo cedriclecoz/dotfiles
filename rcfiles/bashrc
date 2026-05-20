@@ -168,3 +168,5 @@ export PATH=$JAVA_HOME/bin:$PATH
 # Add RVM to PATH for scripting. Make sure this is the last PATH variable change.
 #export SDKROOT=$(xcrun --sdk macosx --show-sdk-path)
 export PATH="$PATH:$HOME/.rvm/bin"
+
+. "$HOME/.local/bin/env"

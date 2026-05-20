@@ -149,9 +149,6 @@ export PATH="/usr/local/bin:$PATH"
 export PATH="$HOME/bin:$PATH"
 
 
-if [ -f ~/dotfiles/rcfiles/pyenvrc ]; then
-    . ~/dotfiles/rcfiles/pyenvrc
-fi
 if [ -f ~/dotfiles/rcfiles/rbenvrc ]; then
     . ~/dotfiles/rcfiles/rbenvrc
 fi
@@ -172,6 +169,15 @@ export PATH=$JAVA_HOME/bin:$PATH
 #export SDKROOT=$(xcrun --sdk macosx --show-sdk-path)
 export PATH="$PATH:$HOME/.rvm/bin"
 
+# pyenv must be after all other PATH modifications so shims take priority
+if [ -f ~/dotfiles/rcfiles/pyenvrc ]; then
+    # Remove existing pyenv paths so pyenvrc re-adds them at the front
+    export PATH=$(echo "$PATH" | tr ':' '\n' | grep -v pyenv | tr '\n' ':' | sed 's/:$//')
+    . ~/dotfiles/rcfiles/pyenvrc
+fi
+
 #eval "$(saml2aws --completion-script-zsh)"
 export ZSH_COMPDUMP=$ZSH/cache/.zcompdump-$HOST
 
+
+. "$HOME/.local/bin/env"

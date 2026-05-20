@@ -31,6 +31,10 @@ if ! echo $PATH | grep -q pyenv-virtualenv; then
                 if [ -n "$ver" ] && [ -f "$venv_path/bin/activate" ] && [ -L "$venv_path" ]; then
                     # It's a virtualenv — activate if not already active
                     if [ "$VIRTUAL_ENV" != "$venv_path" ]; then
+                        # Deactivate previous virtualenv first
+                        if [ -n "${VIRTUAL_ENV-}" ]; then
+                            export PATH="${PATH/$VIRTUAL_ENV\/bin:/}"
+                        fi
                         export VIRTUAL_ENV="$venv_path"
                         export PATH="$venv_path/bin:${PATH}"
                     fi
