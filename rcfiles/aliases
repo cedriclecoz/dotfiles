@@ -295,6 +295,48 @@ aws-ssm-ports(){
       fi
 }
 
+aws-ssm-rds(){
+  #!/usr/bin/env zsh
+  rds_name=${1}
+  instance_name=${2}
+  local_port=${3:-3306}
+  remote_port=${4:-3306}  # default to 3306 if not specified
+  profile="default"
+  
+  if [ "$5" != "" ]; then
+     cat ~/.aws/credentials | grep "\[$5\]"
+     if [ $? -ne 0 ]; then
+         echo "profile $5 not in ~/.aws/credentials.... abort.."
+         return -1
+     fi
+     profile="$5"
+  fi
+
+  # Get instance ID from instance name
+  instance_id=$(aws --profile ${profile} ec2 describe-instances --filter "Name=tag:Name,Values=${instance_name}" --query "Reservations[].Instances[?State.Name == 'running'].InstanceId[]" --output text)
+  
+  if [ $? -ne 0 ] || [ "${instance_id}" = "" ]; then
+     echo "[ERROR] EC2 instance '$2' does not exist or is not running"
+     return -1
+  fi
+  echo "Instance ID: ${instance_id}"
+
+  # Get RDS endpoint DNS from RDS name
+  rds_endpoint=$(aws --profile ${profile} rds describe-db-instances --db-instance-identifier ${rds_name} --query 'DBInstances[0].Endpoint.Address' --output text)
+  
+  if [ $? -ne 0 ] || [ "${rds_endpoint}" = "" ]; then
+     echo "[ERROR] RDS instance '$1' not found"
+     return -1
+  fi
+  echo "RDS Endpoint: ${rds_endpoint}"
+
+  # Start port forwarding session
+  echo "Starting port forwarding: localhost:${local_port} -> ${rds_endpoint}:${remote_port}"
+  
+  aws --profile ${profile} ssm start-session --target ${instance_id} --document-name AWS-StartPortForwardingSessionToRemoteHost --parameters "localPortNumber=${local_port},portNumber=${remote_port},host=${rds_endpoint}"
+}
+
+
 # project_aliases
 if [ -e ~/.project_aliases ]; then
     source ~/.project_aliases

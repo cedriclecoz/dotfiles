@@ -109,12 +109,12 @@ if [ "$(uname)" == "${macstr}" ]; then
     else
         ret="${ret}\niTerm2 already exist, ignore"
     fi
-    if [ ! -e /Applications/Rectangle.app ]; then
-        echo "install rectangle"
-        brew install --cask rectangle
-    else
-        ret="${ret}\nRectangle already exist, ignore"
-    fi
+    #if [ ! -e /Applications/Rectangle.app ]; then
+    #    echo "install rectangle"
+    #    brew install --cask rectangle
+    #else
+    #    ret="${ret}\nRectangle already exist, ignore"
+    #fi
 
     if [ $(which screen) ]; then
         screen_ver=$(screen --version 2>&1 | grep -oE '[0-9]+\.[0-9]+' | head -1)
