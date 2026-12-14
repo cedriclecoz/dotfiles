@@ -248,9 +248,8 @@ aws-ssh(){
   if [ "$1" != "" ]; then
       profile="default"
       if [ "$2" != "" ]; then
-         cat ~/.aws/credentials | grep "\[$2\]"
-         if [ $? -ne 0 ]; then
-             echo "profile $2 not in ~/.aws/credentials.... abort.."
+         if ! aws configure list-profiles 2>/dev/null | grep -qxF "$2"; then
+             echo "profile $2 not found in ~/.aws/config or ~/.aws/credentials.... abort.." >&2
              return -1
          fi
          profile="$2"
@@ -278,9 +277,8 @@ aws-ssm-ports(){
   local_port=${3}
       profile="default"
       if [ "$4" != "" ]; then
-         cat ~/.aws/credentials | grep "\[$4\]"
-         if [ $? -ne 0 ]; then
-             echo "profile $4 not in ~/.aws/credentials.... abort.."
+         if ! aws configure list-profiles 2>/dev/null | grep -qxF "$4"; then
+             echo "profile $4 not found in ~/.aws/config or ~/.aws/credentials.... abort.." >&2
              return -1
          fi
          profile="$4"
@@ -304,9 +302,8 @@ aws-ssm-rds(){
   profile="default"
   
   if [ "$5" != "" ]; then
-     cat ~/.aws/credentials | grep "\[$5\]"
-     if [ $? -ne 0 ]; then
-         echo "profile $5 not in ~/.aws/credentials.... abort.."
+     if ! aws configure list-profiles 2>/dev/null | grep -qxF "$5"; then
+         echo "profile $5 not found in ~/.aws/config or ~/.aws/credentials.... abort.." >&2
          return -1
      fi
      profile="$5"
